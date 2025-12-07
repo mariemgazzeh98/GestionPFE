@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portail PFE - Accueil</title>
+
+    <!-- Polices Google Modernes -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #4361ee;   /* Étudiant */
+            --success: #06d6a0;   /* Prof */
+            --warning: #fca311;   /* Société */
+            --dark: #2b2d42;
+            --text-light: #8d99ae;
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            color: var(--dark);
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 60px 50px;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 1000px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.5);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        h1 {
+            font-family: 'Poppins', sans-serif;
+            color: var(--primary);
+            margin: 0 0 15px 0;
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        h1 i { font-size: 0.8em; margin-right: 10px; }
+
+        p.subtitle {
+            color: var(--text-light);
+            font-size: 1.1rem;
+            margin-bottom: 60px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+        }
+
+        /* GRILLE DES RÔLES */
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .role-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px 30px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* Effet de survol global */
+        .role-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .icon-circle {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-size: 36px;
+            color: white;
+            transition: transform 0.3s ease;
+        }
+
+        .role-card:hover .icon-circle {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .role-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 15px;
+            transition: color 0.3s;
+        }
+
+        .role-desc {
+            font-size: 0.95rem;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        /* --- STYLES SPÉCIFIQUES PAR RÔLE --- */
+
+        /* Étudiant */
+        .card-etu .icon-circle { background: linear-gradient(135deg, #4361ee, #3a0ca3); box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3); }
+        .card-etu:hover { border-color: rgba(67, 97, 238, 0.3); box-shadow: 0 15px 40px rgba(67, 97, 238, 0.15); }
+        .card-etu:hover .role-title { color: var(--primary); }
+
+        /* Prof */
+        .card-prof .icon-circle { background: linear-gradient(135deg, #06d6a0, #059669); box-shadow: 0 10px 20px rgba(6, 214, 160, 0.3); }
+        .card-prof:hover { border-color: rgba(6, 214, 160, 0.3); box-shadow: 0 15px 40px rgba(6, 214, 160, 0.15); }
+        .card-prof:hover .role-title { color: #059669; }
+
+        /* Société */
+        .card-soc .icon-circle { background: linear-gradient(135deg, #fca311, #e85d04); box-shadow: 0 10px 20px rgba(252, 163, 17, 0.3); }
+        .card-soc:hover { border-color: rgba(252, 163, 17, 0.3); box-shadow: 0 15px 40px rgba(252, 163, 17, 0.15); }
+        .card-soc:hover .role-title { color: #e85d04; }
+
+        /* Animation d'apparition */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            .container { padding: 40px 20px; }
+            h1 { font-size: 2rem; }
+            .role-grid { grid-template-columns: 1fr; }
+            .role-card { display: flex; text-align: left; align-items: center; padding: 20px; }
+            .icon-circle { width: 60px; height: 60px; font-size: 24px; margin: 0 20px 0 0; flex-shrink: 0; }
+            .role-card:hover { transform: translateY(-5px); }
+            .role-card div { flex-grow: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1><i class="fas fa-graduation-cap"></i> Gestion des PFE</h1>
+    <p class="subtitle">Bienvenue sur votre portail de gestion de Projets de Fin d'Études. Veuillez sélectionner votre espace pour continuer.</p>
+
+    <div class="role-grid">
+
+        <!-- CARTE ETUDIANT -->
+        <div class="role-card card-etu" onclick="goToLogin('ETUDIANT')">
+            <div class="icon-circle">
+                <i class="fas fa-user-graduate"></i>
+            </div>
+            <div>
+                <div class="role-title">Étudiant</div>
+                <div class="role-desc">Postulez aux offres, proposez vos sujets et suivez votre validation.</div>
+            </div>
+        </div>
+
+        <!-- CARTE PROFESSEUR -->
+        <div class="role-card card-prof" onclick="goToLogin('PROF')">
+            <div class="icon-circle">
+                <i class="fas fa-chalkboard-teacher"></i>
+            </div>
+            <div>
+                <div class="role-title">Enseignant</div>
+                <div class="role-desc">Validez les demandes d'encadrement et suivez l'avancement des PFE.</div>
+            </div>
+        </div>
+
+        <!-- CARTE SOCIETE -->
+        <div class="role-card card-soc" onclick="goToLogin('SOCIETE')">
+            <div class="icon-circle">
+                <i class="fas fa-building"></i>
+            </div>
+            <div>
+                <div class="role-title">Société</div>
+                <div class="role-desc">Publiez des offres de stage, validez les propositions et suivez les stagiaires.</div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function goToLogin(role) {
+        // Redirection vers la page de login avec le paramètre de rôle
+        // Animation de clique (optionnel pour le ressenti)
+        document.body.style.opacity = '0';
+        document.body.style.transition = 'opacity 0.3s';
+        setTimeout(() => {
+            window.location.href = `login.html?role=${role}`;
+        }, 300);
+    }
+</script>
+
+</body>
+</html>

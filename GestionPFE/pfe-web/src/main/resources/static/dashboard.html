@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espace PFE | Gestion des Projets</title>
+
+    <!-- Polices Google Modernes -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- WebSocket Libs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3f37c9;
+            --secondary: #4cc9f0;
+            --success: #06d6a0;
+            --warning: #f72585;
+            --danger: #ef476f;
+            --dark: #2b2d42;
+            --light: #f8f9fa;
+            --gray: #8d99ae;
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            --border-radius: 12px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            color: var(--dark);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- Navbar --- */
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.04);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-badge {
+            background: #eef2ff;
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: 1px solid rgba(67, 97, 238, 0.1);
+        }
+
+        .btn-logout {
+            background: white;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-logout:hover {
+            background: var(--danger);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(239, 71, 111, 0.3);
+        }
+
+        /* --- Container & Cards --- */
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .hidden { display: none !important; }
+
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(0,0,0,0.02);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+
+        /* Indicateur visuel coloré sur le côté gauche */
+        .card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 5px;
+        }
+        .card-etu::before { background: var(--primary); }
+        .card-prof::before { background: var(--success); }
+        .card-soc::before { background: #fca311; }
+
+        h2 {
+            font-family: 'Poppins', sans-serif;
+            color: var(--dark);
+            font-size: 1.25rem;
+            margin-top: 0;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f2f5;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2 i { color: var(--gray); opacity: 0.7; }
+
+        /* --- Forms --- */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: end;
+        }
+
+        .form-group { margin-bottom: 20px; }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--gray);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select, input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            background: #fff;
+            font-size: 0.95rem;
+            color: var(--dark);
+            box-sizing: border-box;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        select:focus, input[type="text"]:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        }
+
+        /* --- Buttons --- */
+        button.action {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-blue { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); }
+        .btn-orange { background: linear-gradient(135deg, #fca311, #e85d04); }
+
+        button.action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+            filter: brightness(1.1);
+        }
+
+        /* --- Tables --- */
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            color: var(--gray);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        td {
+            padding: 18px 15px;
+            border-bottom: 1px solid #f1f3f5;
+            font-size: 0.9rem;
+            color: var(--dark);
+        }
+
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background-color: #fafbff; }
+
+        /* --- Badges & Mini Buttons --- */
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-block;
+        }
+
+        .b-dispo { background: #e0f7fa; color: #00bcd4; }
+        .b-attente { background: #fff8e1; color: #ffca28; }
+        .b-valide { background: #e8f5e9; color: #2e7d32; }
+
+        .btn-mini {
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-right: 5px;
+            transition: transform 0.2s;
+        }
+        .btn-mini:hover { transform: scale(1.05); }
+
+        .btn-ok { background: var(--success); }
+        .btn-ko { background: var(--danger); }
+        .btn-info { background: var(--secondary); }
+        .btn-prop { background: var(--primary); color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
+
+        /* --- Success Box / States --- */
+        .success-box {
+            background: linear-gradient(to right, #d1e7dd, #eef9f5);
+            color: #0f5132;
+            padding: 40px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            border: 1px solid #badbcc;
+        }
+        .success-box i { font-size: 4rem; margin-bottom: 20px; color: #198754; display: block; }
+
+        /* --- Toast Notification --- */
+        #toast {
+            visibility: hidden;
+            min-width: 300px;
+            background-color: var(--dark);
+            color: #fff;
+            text-align: left;
+            border-radius: 8px;
+            padding: 20px;
+            position: fixed;
+            z-index: 2000;
+            right: 30px; /* Positionné à droite */
+            bottom: 30px;
+            font-size: 0.95rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-left: 5px solid var(--primary);
+        }
+        #toast.show {
+            visibility: visible;
+            animation: slideIn 0.5s, fadeOut 0.5s 4.5s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; gap: 10px; padding: 15px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .container { margin: 20px auto; }
+            th, td { padding: 10px 5px; font-size: 0.8rem; }
+            .btn-mini { padding: 4px 8px; font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo"><i class="fas fa-graduation-cap"></i> Gestion PFE</div>
+    <div class="user-info">
+        <span class="user-badge" id="user-display"><i class="fas fa-spinner fa-spin"></i> Chargement...</span>
+        <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i></button>
+    </div>
+</nav>
+
+<div class="container">
+    <div id="etu-panel" class="hidden"></div>
+
+    <div id="prof-panel" class="hidden">
+        <div class="card card-prof">
+            <h2><i class="fas fa-bell"></i> Demandes en attente</h2>
+            <div style="overflow-x:auto;">
+                <table id="table-demandes"><thead><tr><th>Étudiant</th><th>Projet</th><th>Société</th><th>Action</th></tr></thead><tbody></tbody></table>
+            </div>
+        </div>
+        <div class="card card-prof">
+            <h2><i class="fas fa-clipboard-list"></i> Projets Encadrés</h2>
+            <div style="overflow-x:auto;">
+                <table id="table-encadres"><thead><tr><th>Étudiant</th><th>Projet</th><th>État</th></tr></thead><tbody></tbody></table>
+            </div>
+        </div>
+    </div>
+
+    <div id="soc-panel" class="hidden">
+        <div id="zone-propositions" style="display:none; margin-bottom: 30px;">
+            <div class="card" style="border-left: 5px solid #fca311; background-color: #fffbf0;">
+                <h2 style="color: #e85d04;"><i class="fas fa-exclamation-circle"></i> Propositions à valider</h2>
+                <div style="overflow-x:auto;">
+                    <table id="table-props"><thead><tr><th>Titre du projet</th><th>Étudiant</th><th>Action</th></tr></thead><tbody></tbody></table>
+                </div>
+            </div>
+        </div>
+        <div class="card card-soc">
+            <h2><i class="fas fa-plus-circle"></i> Publier une offre</h2>
+            <div class="form-grid">
+                <div class="form-group"><label>Titre de l'offre</label><input type="text" id="new-offre" placeholder="Ex: Développement Fullstack..."></div>
+                <div class="form-group"><label>Durée</label><select id="new-duree"><option>4 mois</option><option>6 mois</option></select></div>
+            </div>
+            <button class="action btn-orange" onclick="publierOffre()" style="margin-top:5px">Publier l'offre</button>
+        </div>
+        <div class="card card-soc">
+            <h2><i class="fas fa-list"></i> Suivi des projets</h2>
+            <div style="overflow-x:auto;">
+                <table id="table-soc"><thead><tr><th>Projet</th><th>Durée</th><th>État</th><th>Détails</th></tr></thead><tbody></tbody></table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toast"><i class="fas fa-info-circle"></i> <span>Notification...</span></div>
+
+<!-- SCRIPT STRICTEMENT IDENTIQUE POUR LA LOGIQUE -->
+<script>
+    let curUser = JSON.parse(sessionStorage.getItem('currentUser'));
+    // Enlever le commentaire ci-dessous pour tester sans login si nécessaire (mock)
+    // if(!curUser) curUser = {id:1, nom:"Test User", role:"ETUDIANT"};
+    if (!curUser) window.location.href = 'login.html';
+    else initDashboard();
+
+    function initDashboard() {
+        // Ajout d'une icone selon le role pour l'affichage
+        let icon = curUser.role === 'ETUDIANT' ? 'fa-user-graduate' : curUser.role === 'PROF' ? 'fa-chalkboard-teacher' : 'fa-building';
+        document.getElementById('user-display').innerHTML = `<i class="fas ${icon}"></i> ${curUser.role} : ${curUser.nom}`;
+
+        connectToWebSocket();
+
+        if(curUser.role === 'ETUDIANT') { document.getElementById('etu-panel').classList.remove('hidden'); loadEtuData(); }
+        else if(curUser.role === 'PROF') { document.getElementById('prof-panel').classList.remove('hidden'); loadProfData(); }
+        else { document.getElementById('soc-panel').classList.remove('hidden'); loadSocData(); }
+    }
+
+    // --- WEBSOCKET ---
+    function connectToWebSocket() {
+        const socket = new SockJS('/ws-pfe');
+        const stompClient = Stomp.over(socket);
+        stompClient.debug = null; // Désactive les logs console du stomp pour être plus propre
+        stompClient.connect({}, function (frame) {
+            stompClient.subscribe('/topic/user/' + curUser.id, function (msg) {
+                showToast(msg.body);
+                if(curUser.role==='ETUDIANT') loadEtuData();
+                if(curUser.role==='PROF') loadProfData();
+                if(curUser.role==='SOCIETE') loadSocData();
+            });
+        });
+    }
+
+    function showToast(message) {
+        const x = document.getElementById("toast");
+        x.innerHTML = `<i class="fas fa-bell"></i> <span>${message}</span>`;
+        x.className = "show";
+        setTimeout(function(){ x.className = x.className.replace("show", ""); }, 5000);
+    }
+
+    function logout() { sessionStorage.clear(); window.location.href = 'index.html'; }
+
+  // --- ETUDIANT ---
+    async function loadEtuData() {
+        console.log(">>> Chargement des données étudiant...");
+
+        // 1. Appel au serveur
+        const res = await fetch(`/api/etudiant/mon-projet?id=${curUser.id}`);
+        const text = await res.text();
+
+        console.log(">>> Réponse brute du serveur :", text);
+
+        let p = null;
+        if (text && text.trim() !== "") {
+            p = JSON.parse(text);
+        }
+
+        const panel = document.getElementById('etu-panel');
+
+        // 2. Affichage selon l'état
+        if (p) {
+            console.log(">>> Projet détecté. État =", p.etat);
+
+            let html = "";
+
+            // CAS 1 : EN ATTENTE SOCIÉTÉ (C'est celui qui te manquait)
+            if (p.etat === 'ATTENTE_SOC') {
+                html = `
+                <div class="card" style="border-left: 5px solid #f6c23e; background-color: #fffbf0;">
+                    <h2 style="color: #d4ac0d;"><i class="fas fa-clock"></i> Étape 1/2 : En attente Société</h2>
+                    <p>Votre proposition <strong>${p.titre}</strong> a été envoyée avec succès.</p>
+                    <p>Nous attendons la validation de la société <strong>${p.societe ? p.societe.nom : 'Tech'}</strong>.</p>
+                    <p style="font-size:12px; color:#888; margin-top:10px;">(Tant que la société n'accepte pas, le prof ne reçoit rien)</p>
+                </div>`;
+            }
+            // CAS 2 : EN ATTENTE PROF (Bleu)
+            else if (p.etat === 'ATTENTE_PROF' || p.etat === 'ATTENTE') {
+                html = `
+                <div class="card" style="border-left: 5px solid #4e73df; background-color: #f0f8ff;">
+                    <h2 style="color: #2c58c2;"><i class="fas fa-user-tie"></i> Étape 2/2 : En attente Enseignant</h2>
+                    <p>La société est d'accord !</p>
+                    <p>Le dossier est maintenant chez <strong>${p.enseignant ? p.enseignant.nom : '?'}</strong> pour validation finale.</p>
+                </div>`;
+            }
+            // CAS 3 : VALIDÉ (Vert)
+            else if (p.etat === 'AFFECTE') {
+                html = `
+                <div class="success-box">
+                    <i class="fas fa-check-circle"></i>
+                    <h2>Félicitations !</h2>
+                    <p>Votre projet <strong>${p.titre}</strong> est officiellement validé.</p>
+                    <br><span class="badge b-valide">Encadrant : ${p.enseignant ? p.enseignant.nom : '?'}</span>
+                </div>`;
+            }
+            // CAS 4 : REFUSÉ PAR SOCIÉTÉ (Rouge)
+            else if (p.etat === 'REFUSE_SOC') {
+                html = `
+                <div class="card" style="border-left: 5px solid #e74a3b; background-color: #fff5f5;">
+                    <h2 style="color: #e74a3b">❌ Refusé par la société</h2>
+                    <p>La société a décliné votre proposition.</p>
+                    <button class="action" style="background:#e74a3b; width:auto" onclick="acquitter(${p.id})">Fermer et recommencer</button>
+                </div>`;
+            }
+            // CAS 5 : REFUSÉ PAR PROF (Rouge + Retry)
+            else if (p.etat === 'REFUSE_PROF') {
+                html = `
+                <div class="card" style="border-left: 5px solid #e74a3b; background-color: #fff5f5;">
+                    <h2 style="color: #e74a3b">⚠️ Refusé par le prof</h2>
+                    <p>Mais la société est toujours d'accord. Choisissez un autre prof :</p>
+                    <select id="retry-prof"></select>
+                    <button class="action btn-blue" style="width:auto" onclick="retry(${p.id})">Renvoyer</button>
+                </div>`;
+                setTimeout(remplirProfsSeuls, 500);
+            }
+            // CAS DE SECOURS (Si l'état est inconnu)
+            else {
+                html = `<div class="card"><h2>État du projet : ${p.etat}</h2></div>`;
+            }
+
+            panel.innerHTML = html;
+
+        } else {
+            console.log(">>> Aucun projet trouvé. Affichage des formulaires.");
+            // Affiche les formulaires si pas de projet
+            panel.innerHTML = `
+                <div class="card card-etu"><h2>Option A : Postuler à une offre</h2>
+                    <label>Offre</label><select id="sel-offre"></select>
+                    <label>Professeur</label><select id="sel-prof-A"></select>
+                    <button class="action btn-blue" onclick="choisirOffre()">Postuler</button>
+                </div>
+                <div class="card card-etu"><h2>Option B : Proposer un sujet</h2>
+                    <label>Titre</label><input type="text" id="titre-perso">
+                    <div class="form-grid">
+                        <div><label>Durée</label><select id="duree-perso"><option>4 mois</option><option>6 mois</option></select></div>
+                        <div><label>Société</label><select id="sel-soc-B"></select></div>
+                    </div>
+                    <label>Professeur</label><select id="sel-prof-B"></select>
+                    <button class="action btn-blue" onclick="proposerIdee()">Proposer</button>
+                </div>`;
+            remplirListesEtu();
+        }
+    }
+    async function remplirListesEtu() {
+        const offres = await (await fetch('/api/projets')).json();
+        const profs = await (await fetch('/api/profs')).json();
+        const socs = await (await fetch('/api/societes')).json();
+        const sOff = document.getElementById('sel-offre');
+        offres.forEach(p => { if(p.etat === 'DISPO') sOff.add(new Option(`${p.titre} [${p.duree||'?'}] (${p.societe.nom})`, p.id)); });
+        const fill = (id) => { const s=document.getElementById(id); profs.forEach(p => s.add(new Option(p.nom, p.id))); };
+        fill('sel-prof-A'); fill('sel-prof-B');
+        const sSoc = document.getElementById('sel-soc-B');
+        socs.forEach(s => sSoc.add(new Option(s.nom, s.id)));
+    }
+    async function remplirProfsSeuls() { const ps = await (await fetch('/api/profs')).json(); ps.forEach(p=>document.getElementById('retry-prof').add(new Option(p.nom, p.id))); }
+    async function retry(pid) { await fetch(`/api/etudiant/changer-prof?id=${pid}&profId=${document.getElementById('retry-prof').value}`,{method:'POST'}); location.reload(); }
+    async function acquitter(pid) { await fetch(`/api/etudiant/acquitter?id=${pid}`, {method: 'POST'}); location.reload(); }
+    async function choosing(url) { await fetch(url, {method:'POST'}); location.reload(); }
+    function choisirOffre() { choosing(`/api/choisir?projetId=${document.getElementById('sel-offre').value}&etudiantId=${curUser.id}&profId=${document.getElementById('sel-prof-A').value}`); }
+    function proposerIdee() { choosing(`/api/proposer?titre=${document.getElementById('titre-perso').value}&duree=${document.getElementById('duree-perso').value}&etudiantId=${curUser.id}&societeId=${document.getElementById('sel-soc-B').value}&profId=${document.getElementById('sel-prof-B').value}`); }
+
+    // --- PROF ---
+    async function loadProfData() {
+        const dem = await (await fetch(`/api/prof/demandes?id=${curUser.id}`)).json();
+        const tbD = document.querySelector('#table-demandes tbody'); tbD.innerHTML="";
+        if(dem.length===0) tbD.innerHTML="<tr><td colspan='4' style='text-align:center;color:#999; padding:20px;'>Aucune demande en attente</td></tr>";
+
+        dem.forEach(p => {
+            let soc = p.societe ? p.societe.nom : "Projet Perso";
+            tbD.innerHTML+=`<tr><td><strong>${p.etudiant.nom}</strong></td><td>${p.titre}</td><td>${soc}</td>
+            <td><button class="btn-mini btn-ok" onclick="traiter(${p.id},true)" title="Accepter"><i class="fas fa-check"></i></button><button class="btn-mini btn-ko" onclick="traiter(${p.id},false)" title="Refuser"><i class="fas fa-times"></i></button></td></tr>`;
+        });
+
+        const enc = await (await fetch(`/api/prof/mes-projets?id=${curUser.id}`)).json();
+        const tbE = document.querySelector('#table-encadres tbody'); tbE.innerHTML="";
+        enc.forEach(p => tbE.innerHTML+=`<tr><td>${p.etudiant.nom}</td><td>${p.titre}</td><td><span class="badge b-valide">Validé</span></td></tr>`);
+    }
+
+    async function traiter(pid, ok) {
+        if (!confirm(ok ? "Confirmer la validation ?" : "Êtes-vous sûr de vouloir refuser ?")) return;
+        try {
+            const response = await fetch(`/api/valider?projetId=${pid}&accepte=${ok}`, { method: 'POST' });
+            const text = await response.text();
+            if (text === "OK" || text === "Traité") loadProfData();
+            else alert("Erreur serveur : " + text);
+        } catch (e) { alert("Erreur de connexion !"); }
+    }
+
+    // --- SOCIETE ---
+    async function loadSocData() {
+        const prj = await (await fetch(`/api/societe/mes-projets?id=${curUser.id}`)).json();
+        const zoneProps = document.getElementById('zone-propositions');
+        const tbProps = document.querySelector('#table-props tbody');
+        const tbList = document.querySelector('#table-soc tbody');
+        tbProps.innerHTML = ""; tbList.innerHTML = "";
+        let nbProps = 0;
+        prj.forEach(p => {
+            if(p.etat === 'ATTENTE_SOC') {
+                nbProps++;
+                tbProps.innerHTML += `<tr><td><strong>${p.titre}</strong></td><td>${p.etudiant.nom}</td><td><button class="btn-mini btn-ok" onclick="repSoc(${p.id},true)">Accepter</button><button class="btn-mini btn-ko" onclick="repSoc(${p.id},false)">Refuser</button></td></tr>`;
+            } else {
+                let st = p.etat;
+                if(p.etat==='ATTENTE_PROF') st='<span class="badge b-attente" style="background:#e3f2fd; color:#4361ee">Attente Prof</span>';
+                else if(p.etat==='AFFECTE') st='<span class="badge b-valide">Confirmé</span>';
+                else if(p.etat==='DISPO') st='<span class="badge b-dispo">Disponible</span>';
+                let btn = (p.etat==='AFFECTE') ? `<button class="btn-prop" onclick="alert('Stagiaire: ${p.etudiant.nom}\\nProf: ${p.enseignant.nom}')"><i class="fas fa-eye"></i></button>` : '-';
+                tbList.innerHTML += `<tr><td>${p.titre}</td><td>${p.duree||'-'}</td><td>${st}</td><td>${btn}</td></tr>`;
+            }
+        });
+        zoneProps.style.display = (nbProps > 0) ? 'block' : 'none';
+    }
+    async function repSoc(id,ok){ await fetch(`/api/societe/valider?id=${id}&ok=${ok}`,{method:'POST'}); loadSocData(); }
+    async function publierOffre(){ const t=document.getElementById('new-offre').value; const d=document.getElementById('new-duree').value; if(!t)return; await fetch(`/api/ajouter-offre?titre=${t}&duree=${d}&societeId=${curUser.id}`,{method:'POST'}); document.getElementById('new-offre').value=""; loadSocData(); }
+</script>
+</body>
+</html>

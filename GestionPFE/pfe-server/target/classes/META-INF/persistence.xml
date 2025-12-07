@@ -1,0 +1,24 @@
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.0">
+    <persistence-unit name="PfeUnit">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <!-- C'EST ICI LA CORRECTION : On déclare les classes explicitement -->
+        <class>com.pfe.common.model.User</class>
+        <class>com.pfe.common.model.Project</class>
+
+        <properties>
+            <!-- Ta configuration SQL Server (Port 55555) -->
+            <property name="jakarta.persistence.jdbc.driver" value="com.microsoft.sqlserver.jdbc.SQLServerDriver"/>
+            <property name="jakarta.persistence.jdbc.url"
+                      value="jdbc:sqlserver://localhost:55555;databaseName=db_pfe;encrypt=true;trustServerCertificate=true;"/>
+
+            <property name="jakarta.persistence.jdbc.user" value="ones"/>
+            <property name="jakarta.persistence.jdbc.password" value="123456"/>
+
+            <!-- Création automatique des tables -->
+            <property name="hibernate.hbm2ddl.auto" value="update"/>
+            <property name="hibernate.show_sql" value="true"/>
+            <property name="hibernate.dialect" value="org.hibernate.dialect.SQLServerDialect"/>
+        </properties>
+    </persistence-unit>
+</persistence>

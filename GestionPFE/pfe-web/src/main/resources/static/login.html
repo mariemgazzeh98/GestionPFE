@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentification | Portail PFE</title>
+
+    <!-- Polices Google -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #4361ee; /* Valeur par défaut, changera via JS */
+            --dark: #2b2d42;
+            --light: #f8f9fa;
+            --text-gray: #8d99ae;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 1000px;
+            min-height: 600px;
+            display: flex;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        /* --- ZONE GAUCHE (IMAGE DYNAMIQUE) --- */
+        .left-panel {
+            flex: 1.1;
+            background-color: #333;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 50px;
+            color: white;
+            transition: all 0.5s ease;
+        }
+
+        /* Overlay couleur dynamique */
+        .left-panel::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--primary);
+            opacity: 0.85; /* Filtre coloré puissant */
+            mix-blend-mode: multiply; /* Fusionne la couleur avec l'image */
+            transition: background-color 0.5s ease;
+            z-index: 1;
+        }
+
+        /* Dégradé noir léger pour lisibilité texte */
+        .left-panel::after {
+            content: "";
+            position: absolute;
+            bottom: 0; left: 0; right: 0; height: 50%;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 100%);
+            z-index: 2;
+        }
+
+        .left-content { position: relative; z-index: 3; }
+
+        .left-content h1 {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            line-height: 1.2;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .left-content p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            margin-top: 15px;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        /* --- ZONE DROITE (FORMULAIRE) --- */
+        .right-panel {
+            flex: 1;
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: #fff;
+            position: relative;
+        }
+
+        .role-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            display: block;
+            text-align: center;
+            color: var(--primary);
+            transition: color 0.3s;
+        }
+
+        h2 {
+            font-family: 'Poppins', sans-serif;
+            color: var(--dark);
+            margin-bottom: 40px;
+            font-weight: 700;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+
+        /* Formulaire */
+        .form-group { margin-bottom: 25px; position: relative; }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-gray);
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            box-sizing: border-box;
+            background: #fdfdfd;
+            font-family: 'Inter', sans-serif;
+            color: var(--dark);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(0,0,0,0.05);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            background: var(--primary);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            filter: brightness(1.1);
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.9rem;
+        }
+
+        .links a {
+            color: var(--text-gray);
+            text-decoration: none;
+            margin: 0 10px;
+            transition: 0.2s;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .links a:hover {
+            color: var(--primary);
+        }
+
+        .hidden { display: none; }
+
+        /* Animation Fade */
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Responsive Mobile */
+        @media (max-width: 900px) {
+            .container { flex-direction: column; max-width: 500px; }
+            .left-panel { padding: 30px; min-height: 180px; flex: none; }
+            .left-content h1 { font-size: 1.8rem; }
+            .left-content p { display: none; } /* Gain de place sur mobile */
+            .right-panel { padding: 40px 30px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container fade-in">
+    <!-- ZONE GAUCHE : IMAGE DYNAMIQUE -->
+    <div class="left-panel" id="dynamic-bg">
+        <div class="left-content">
+            <h1 id="hero-title">Plateforme PFE</h1>
+            <p id="hero-desc">L'outil centralisé pour gérer vos projets de fin d'études avec simplicité et efficacité.</p>
+        </div>
+    </div>
+
+    <!-- FORMULAIRE DROITE -->
+    <div class="right-panel">
+        <div id="icon-container" class="role-icon"></div>
+        <h2 id="form-title">Connexion</h2>
+
+        <!-- FORMULAIRE LOGIN -->
+        <div id="form-login">
+            <div class="form-group">
+                <label>Nom d'utilisateur</label>
+                <!-- PLACEHOLDER MODIFIÉ ET VALUE VIDE -->
+                <input type="text" id="log-nom" placeholder="Saisissez votre nom...">
+            </div>
+            <div class="form-group" id="group-pass">
+                <label>Mot de passe</label>
+                <input type="password" id="log-pass" placeholder="••••••••">
+            </div>
+            <button id="btn-submit" class="btn-login" onclick="connecter()">Se connecter</button>
+        </div>
+
+        <!-- FORMULAIRE INSCRIPTION -->
+        <div id="form-register" class="hidden">
+            <div class="form-group">
+                <label>Nom choisi</label>
+                <input type="text" id="reg-nom" placeholder="Ex: Jean Dupont">
+            </div>
+            <div class="form-group">
+                <label>Mot de passe choisi</label>
+                <input type="password" id="reg-pass" placeholder="••••••••">
+            </div>
+            <button class="btn-login" onclick="creerCompte()">Créer mon compte</button>
+        </div>
+
+        <div class="links">
+            <a id="link-switch" onclick="toggleForms()">Créer un compte</a>
+            <a href="index.html">Retour à l'accueil</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. Récupérer le rôle
+    const urlParams = new URLSearchParams(window.location.search);
+    const role = urlParams.get('role');
+
+    // Sécurité basique
+    if (!role) window.location.href = 'index.html';
+
+    // 2. Configuration au chargement
+    window.onload = function() {
+        configureInterface(role);
+    };
+
+    function configureInterface(role) {
+        const bg = document.getElementById('dynamic-bg');
+        const icon = document.getElementById('icon-container');
+        const title = document.getElementById('form-title');
+        const btn = document.getElementById('btn-submit');
+        const heroTitle = document.getElementById('hero-title');
+        const heroDesc = document.getElementById('hero-desc');
+        const linkSwitch = document.getElementById('link-switch');
+        const root = document.documentElement;
+
+        // --- CONFIGURATION PAR ROLE ---
+        if(role === 'ETUDIANT') {
+            // BLEU MODERNE
+            root.style.setProperty('--primary', '#4361ee');
+
+             bg.style.backgroundImage = "url('https://images.unsplash.com/photo-1523580494863-6f3031224c94?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80')";
+
+            icon.innerHTML = '<i class="fas fa-user-graduate" style="color:#4e73df"></i>';
+            title.innerText = "Espace Étudiant";
+            heroTitle.innerText = "FUTURE DIPLÔMÉ";
+            heroDesc.innerText = "Trouvez votre stage, proposez vos idées et suivez votre validation.";
+            // Valeurs par défaut pour démo
+            document.getElementById('log-nom').value = "";
+            document.getElementById('log-pass').value = "1234";
+        }
+        else if(role === 'PROF') {
+            // VERT ÉMERAUDE
+            root.style.setProperty('--primary', '#06d6a0');
+
+            // Image : Bureau moderne / Réunion
+            bg.style.backgroundImage = "url('https://images.unsplash.com/photo-1577412647305-991150c7d163?auto=format&fit=crop&w=1350&q=80')";
+
+            icon.innerHTML = '<i class="fas fa-chalkboard-teacher"></i>';
+            title.innerText = "Espace Enseignant";
+            heroTitle.innerText = "Supervision PFE";
+            heroDesc.innerText = "Gérez les demandes d'encadrement, validez les propositions académiques et accompagnez vos étudiants vers la réussite.";
+
+            document.getElementById('log-nom').value = "";
+            document.getElementById('log-pass').value = "1234";
+        }
+        else {
+            // ORANGE VIF (Société)
+            root.style.setProperty('--primary', '#fca311');
+
+            // Image : Building / Tech
+            bg.style.backgroundImage = "url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1350&q=80')";
+
+            icon.innerHTML = '<i class="fas fa-building"></i>';
+            title.innerText = "Espace Entreprise";
+            heroTitle.innerText = "Partenaire Pro";
+            heroDesc.innerText = "Publiez vos offres de stage, repérez les meilleurs talents de l'université et validez les affectations de stagiaires.";
+
+            document.getElementById('log-nom').value = "";
+            document.getElementById('group-pass').style.display = 'none'; // Pas de MDP
+            if(linkSwitch) linkSwitch.style.display = 'none'; // Pas d'inscription
+        }
+    }
+
+    // --- LOGIQUE BASCULE ---
+    function toggleForms() {
+        const log = document.getElementById('form-login');
+        const reg = document.getElementById('form-register');
+        const link = document.getElementById('link-switch');
+        const title = document.getElementById('form-title');
+
+        // Animation simple de fade
+        log.classList.toggle('hidden');
+        reg.classList.toggle('hidden');
+        log.parentElement.classList.add('fade-in');
+        setTimeout(() => log.parentElement.classList.remove('fade-in'), 500);
+
+        if(reg.classList.contains('hidden')) {
+            link.innerText = "Créer un compte";
+            title.innerText = (role==='ETUDIANT'?"Espace Étudiant":"Espace Enseignant");
+        } else {
+            link.innerText = "J'ai déjà un compte";
+            title.innerText = "Inscription";
+        }
+    }
+
+    // --- LOGIQUE METIER (Backend) ---
+    async function connecter() {
+        const nom = document.getElementById('log-nom').value;
+        let pass = document.getElementById('log-pass').value;
+        if(role === 'SOCIETE') pass = "";
+
+        const btn = document.getElementById('btn-submit');
+        const originalText = btn.innerText;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connexion...';
+        btn.disabled = true;
+
+        try {
+            const res = await fetch(`/api/login?nom=${nom}&password=${pass}`, {method:'POST'});
+            const text = await res.text();
+
+            if(!text) {
+                alert("Identifiants incorrects !");
+                btn.innerText = originalText; btn.disabled = false;
+                return;
+            }
+
+            const user = JSON.parse(text);
+            if(user.role !== role) {
+                alert("Ce compte n'est pas autorisé dans cet espace.");
+                btn.innerText = originalText; btn.disabled = false;
+                return;
+            }
+
+            sessionStorage.setItem('currentUser', JSON.stringify(user));
+            // Petit délai pour l'effet
+            setTimeout(() => { window.location.href = 'dashboard.html'; }, 500);
+
+        } catch(e) {
+            console.error(e);
+            alert("Erreur serveur (Vérifiez que le serveur Java tourne)");
+            btn.innerText = originalText; btn.disabled = false;
+        }
+    }
+
+    async function creerCompte() {
+        const nom = document.getElementById('reg-nom').value;
+        const pass = document.getElementById('reg-pass').value;
+        if(!nom || !pass) return alert("Veuillez tout remplir !");
+
+        const res = await fetch(`/api/register?nom=${nom}&password=${pass}&role=${role}`, {method:'POST'});
+        const txt = await res.text();
+        if(txt === "OK") {
+            alert("Compte créé avec succès ! Connectez-vous maintenant.");
+            toggleForms();
+            document.getElementById('log-nom').value = nom;
+        }
+        else alert("Ce nom d'utilisateur est déjà pris.");
+    }
+</script>
+
+</body>
+</html>
